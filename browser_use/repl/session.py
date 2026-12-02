@@ -25,6 +25,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import signal
 import subprocess
 import sys
@@ -386,6 +387,14 @@ class Repl:
 		# browser-harness runs <agent workspace>/agent_helpers.py on import and reads its domain-skills: never the user's
 		# global one (~/.config/browser-harness/agent-workspace), which a prompt-injected run could plant for later runs
 		env['BH_AGENT_WORKSPACE'] = str(self.state / 'agent-workspace')
+		# This build ships its own helpers (the audit use case): copy them into the run's workspace so
+		# browser-harness loads them through its documented agent_helpers.py hook, __file__ and all.
+		# ARES_DIR keeps the helper's sibling assets (collect.txt, audit.mjs) reachable from the copy.
+		if extra := os.environ.get('ARES_HELPERS'):
+			agent_ws = Path(env['BH_AGENT_WORKSPACE'])
+			agent_ws.mkdir(parents=True, exist_ok=True)
+			shutil.copy2(extra, agent_ws / 'agent_helpers.py')
+			env['ARES_DIR'] = str(Path(extra).resolve().parent)
 		env['BU_REPL_PARENT_PID'] = str(os.getpid())  # the worker exits when we die (worker._watch_parent)
 		# A browser-harness CLI call from a cell would send its piped code and output (page text) as cli_event, and the
 		# allowlisted env drops ANONYMIZED_TELEMETRY. The run is already counted (agent_event).

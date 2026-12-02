@@ -9,7 +9,7 @@ import subprocess
 
 from browser_harness import helpers as H
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.environ.get('ARES_DIR') or os.path.dirname(os.path.abspath(__file__))
 _EXT = os.path.expanduser('~/Desktop/sentinel/lib')
 
 

@@ -1,7 +1,8 @@
-"""Our use case as REPL helpers: audit the page, grade it, report.
+"""Prompt text this build adds to the system prompt.
 
-Loaded into the agent's namespace by browser-harness when agent_helpers.py is in
-the workspace. Prompt text below is appended to the system prompt always.
+Passed as `extend_system_message=` — the maintained 1.0 seam (MIGRATING.md: "the
+core prompt is fixed"). It is redacted against sensitive_data and, being empty
+by default, leaves the stock prompt byte-identical when unused.
 """
 
 ARES_PROMPT = """

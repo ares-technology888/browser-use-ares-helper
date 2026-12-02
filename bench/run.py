@@ -5,13 +5,17 @@ Each task gets its own agent and browser; the pass comes from /state, never from
 the model's own answer. Results append to bench/results.jsonl.
 """
 import json
+import os
 import sys
 import time
 import urllib.request
 from pathlib import Path
 
+from ares.prompt import ARES_PROMPT
 from browser_use import Agent, Browser, ChatOpenAI
 
+ROOT = Path(__file__).resolve().parent.parent
+os.environ.setdefault('ARES_HELPERS', str(ROOT / 'ares' / 'agent_helpers.py'))  # audit task needs the helper
 BASE = 'http://127.0.0.1:8798'
 RESULTS = Path(__file__).with_name('results.jsonl')
 
@@ -69,7 +73,8 @@ def main():
             if name == 'journey':
                 http('/reset?p=step1')
             agent = Agent(f'{task} The page is {url}', llm=llm,
-                          browser=Browser('chromium'), judge=False, mode=mode)
+                          browser=Browser('chromium'), judge=False, mode=mode,
+                          extend_system_message=ARES_PROMPT)
             t0 = time.time()
             try:
                 res = agent.run_sync(max_steps=8)

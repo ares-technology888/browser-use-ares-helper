@@ -64,7 +64,6 @@ from pydantic_core import PydanticSerializationError, to_json, to_jsonable_pytho
 
 from browser_use.agent.prompt import SYSTEM_PROMPT, secrets_prompt
 from browser_use.agent.views import AgentHistoryList
-from browser_use.ares_prompt import ARES_PROMPT
 from browser_use.ax import AX_PROMPT
 from browser_use.llm import gateway_llm, model_ref, skip_responses_transform
 from browser_use.logging_config import printable
@@ -1212,7 +1211,7 @@ def build_agent(
 		deps_type=Session,
 		defer_model_check=True,
 		output_type=_outputs(output_type),
-		instructions=f'{SYSTEM_PROMPT}{AX_PROMPT if mode == "ultrafast" else ""}{ARES_PROMPT}\n{instructions}'.strip(),
+		instructions=f'{SYSTEM_PROMPT}{AX_PROMPT if mode == "ultrafast" else ""}\n{instructions}'.strip(),
 		# sequential: parallel python calls of one response run one after another, each timed from its own start (bu-pi
 		# executionMode 'sequential'). Timed at the call, a queued cell waited for the REPL on its stale budget and ran past
 		# the delivery point (rc1 Sonnet bub2-002 hit the hard timeout).
