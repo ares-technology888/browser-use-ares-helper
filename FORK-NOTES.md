@@ -133,6 +133,12 @@ resolves `.` against its own temp cwd and ~112 tests fail at startup looking lik
 real breakage. Re-check the two hunks and the test edits after any merge that
 touches `service.py` or `session.py`.
 
+**Baseline with the same `.env`.** A worktree has no `.env`, and the repo's
+`OPENAI_BASE_URL=https://openrouter.ai/api/v1` changes what several `test_llm.py`
+tests resolve: pydantic_ai now demands an `openai/`-prefixed OpenRouter name, so a
+clean worktree "passes" tests our tree fails purely on configuration. Copy `.env`
+into the worktree before comparing, or the control is worthless.
+
 ## Not proven yet
 
 - Attaching to the real Chrome profile (logins). Everything so far ran its own

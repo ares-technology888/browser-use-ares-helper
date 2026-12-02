@@ -64,7 +64,7 @@ def scripted(big: set[int], steps: int = 5, fail: bool = False, code=lambda i: f
 
 
 async def go(tmp_path, fn, *, window=None, pad=2000, **kw):
-	agent = build_agent(FunctionModel(fn, profile={'context_window': window}), **kw)
+	agent = build_agent(FunctionModel(fn, profile={'context_window': window}), mode='default', **kw)  # fork: these thresholds count the evaluated default-mode prompt's size
 	session = Session(repl=FakeRepl(tmp_path, {'pw': 'hunter2-secret'}, pad))
 	return await run(agent, 'TASK-TEXT', session, 'function:x')
 
@@ -337,7 +337,7 @@ async def test_follow_up_run_keeps_sending_the_checkpoint(tmp_path, monkeypatch)
 	monkeypatch.setattr(Browser, 'stop', stop)
 	monkeypatch.setattr(service, 'build_agent', partial(build_agent, compact_at_tokens=4700))
 	fn, agent_requests, summarizer_requests = scripted(big={3}, code=lambda i: f'print("step{i}", "." * 2000)')
-	agent = Agent('TASK-1', FunctionModel(fn), browser=Browser(local=True, keep_alive=True), workspace=tmp_path)
+	agent = Agent('TASK-1', FunctionModel(fn), browser=Browser(local=True, keep_alive=True), workspace=tmp_path, mode='default')  # fork: 4700 counts the default-mode prompt
 	try:
 		assert (await agent.run()).final_result() == 'done'
 		assert len(summarizer_requests) == 1 and checkpoint_text(agent_requests[-1])
