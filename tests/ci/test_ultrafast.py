@@ -163,7 +163,7 @@ def test_default_prompt_unchanged():
 	default = static_instructions(build_agent(mode='default'))
 	assert default == [SYSTEM_PROMPT] == static_instructions(build_agent(mode='default'))
 	assert hashlib.sha256(default[0].encode()).hexdigest() == '01cd1da6278fdb263bcca92a24adf61a949efd26445a54a8cfab373a1c506023'
-	assert static_instructions(build_agent(instructions='X')) == [(SYSTEM_PROMPT + AX_PROMPT).rstrip() + '\nX']
+	assert static_instructions(build_agent(instructions='X')) == [f'{SYSTEM_PROMPT}{AX_PROMPT}\nX']
 	assert static_instructions(build_agent(mode='ultrafast')) == [(SYSTEM_PROMPT + AX_PROMPT).rstrip()]
 	assert static_instructions(build_agent(mode='ultrafast', instructions='X')) == [f'{SYSTEM_PROMPT}{AX_PROMPT}\nX']
 	assert static_instructions(build_agent(mode='default', instructions='X')) == [f'{SYSTEM_PROMPT}\nX']

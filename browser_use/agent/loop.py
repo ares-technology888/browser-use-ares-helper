@@ -1142,7 +1142,7 @@ def build_agent(
 	instructions: str = '',
 	compact_at_tokens: int | None = None,
 	max_context_chars: int | None = None,
-	mode: str | None = 'default',
+	mode: str | None = 'ultrafast',  # fork: ultrafast is the default here too, so the prompt and the Repl agree
 	tools: Sequence[Any] = (),
 	model_settings: dict | None = None,
 ) -> Agent[Session, Any]:
