@@ -107,13 +107,17 @@ extension's own, reached over node — one rule set, not two.
 Bench has six tasks including the audit, scored on the tally it must reproduce:
 **6/6** at gpt-4.1 after the 1.0.11 merge.
 
-## Divergence from upstream: two hunks, both deliberate
+## Divergence from upstream: three hunks, all deliberate
 
 1. `agent/service.py` — mode default `ultrafast` (upstream defaults `default`).
-2. `repl/session.py` — the helper copy above.
+2. `agent/loop.py` — `build_agent`'s own mode default follows it. Without this,
+   an agent built with no explicit mode sent the *coordinate* prompt into a Repl
+   started in ultrafast: the bu helpers were advertised and half the cells were
+   hostile to them.
+3. `repl/session.py` — the helper copy above.
 
-`tests/ci/test_ultrafast.py` is edited to match those two (default mode, and the
-pinned prompt hash checked on an explicit `mode='default'`). Everything else in
+`tests/ci/test_ultrafast.py` and `test_search.py` are edited to match (default
+mode, the pinned prompt hash on an explicit `mode='default'`). Everything else in
 `browser_use/` is upstream's, so a merge of `upstream/main` is cheap.
 
 ## Updating from upstream

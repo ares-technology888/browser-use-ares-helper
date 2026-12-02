@@ -2,6 +2,7 @@
 
 usage: ares/run.py <url> [model]
 """
+
 import os
 import sys
 from pathlib import Path
@@ -15,12 +16,12 @@ url = sys.argv[1]
 model = sys.argv[2] if len(sys.argv) > 2 else 'openai/gpt-4.1'
 
 agent = Agent(
-    f'Open {url} and audit it with audit_page(). Report the tally first, then the worst finding with its rule and evidence.',
-    llm=ChatOpenAI(model, base_url='https://openrouter.ai/api/v1'),
-    browser=Browser('chromium'),
-    workspace=str(HERE),
-    judge=False,
-    extend_system_message=ARES_PROMPT,
+	f'Open {url} and audit it with audit_page(). Report the tally first, then the worst finding with its rule and evidence.',
+	llm=ChatOpenAI(model, base_url='https://openrouter.ai/api/v1'),
+	browser=Browser('chromium'),
+	workspace=str(HERE),
+	judge=False,
+	extend_system_message=ARES_PROMPT,
 )
 res = agent.run_sync(max_steps=10)
 print('\nRESULT:', res.final_result())

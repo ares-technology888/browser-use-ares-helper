@@ -232,7 +232,9 @@ def built(monkeypatch, tmp_path, key: str | None, browser=None, llm='test', **kw
 		monkeypatch.setenv('BROWSER_USE_API_KEY', key)
 	else:
 		monkeypatch.delenv('BROWSER_USE_API_KEY', raising=False)
-	agent = Agent('t', llm, browser=browser or Browser('chromium'), workspace=tmp_path, mode='default', **kw)  # fork: these tests pin the evaluated default-mode prompt
+	agent = Agent(
+		't', llm, browser=browser or Browser('chromium'), workspace=tmp_path, mode='default', **kw
+	)  # fork: these tests pin the evaluated default-mode prompt
 	agent._build()
 	return agent
 
