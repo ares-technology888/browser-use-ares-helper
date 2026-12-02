@@ -139,6 +139,12 @@ tests resolve: pydantic_ai now demands an `openai/`-prefixed OpenRouter name, so
 clean worktree "passes" tests our tree fails purely on configuration. Copy `.env`
 into the worktree before comparing, or the control is worthless.
 
+Matched, upstream fails **15** of these on this machine (llm/browser/telemetry
+preflight tests using bare model names like `'m'`, plus a flaky repl-cancel). They
+are `.env`-driven, not code: the fork's own runs pass `openai/gpt-4.1`, which is
+the prefixed form OpenRouter wants. Move `.env` aside to see them green; don't
+"fix" them in code.
+
 ## Not proven yet
 
 - Attaching to the real Chrome profile (logins). Everything so far ran its own
