@@ -29,6 +29,10 @@ TASKS = [
     ('journey', f'{BASE}/p/step1.html',
      "Follow the Continue link, then press the Finish button on the next page.",
      {'step2': ['arrived']}),
+    # the use case: our own helper, scored on the answer it must reproduce
+    ('audit', f'{BASE}/p/leaky.html',
+     'Audit this page with audit_page(). Report the tally, then the worst rule.',
+     {'_answer': ['med 1', 'low 5', 'content-security-policy']}),
 ]
 
 

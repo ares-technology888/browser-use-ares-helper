@@ -88,3 +88,7 @@ plot.py
 
 # bench/run.py
 bench/results.jsonl
+ares/.browser-use/
+ares/downloads/
+ares/checkpoints*/
+ares/report.md

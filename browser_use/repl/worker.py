@@ -496,6 +496,14 @@ def _install(ns: dict, secrets: list) -> tuple[ax.AxHelpers | None, Captcha]:
 	env = dict(os.environ)  # the allowlisted env the parent gave us
 	from browser_harness import helpers  # loads .env files and agent_helpers.py into this process
 
+	# This build ships its own helpers (the audit use case). The harness only reads
+	# agent_helpers.py from the run's own workspace, which the parent never writes,
+	# so load ours by path and let it be overridden.
+	_extra = os.environ.get('ARES_HELPERS') or '/Users/TJ/Desktop/ares-bu-proto/ares/agent_helpers.py'
+	if os.path.exists(_extra):
+		ns['__file__'] = _extra  # exec's namespace has none, and the helper resolves paths from it
+		exec(compile(open(_extra).read(), _extra, 'exec'), ns)
+
 	os.environ.clear()  # whatever those added (DATABASE_URL, ...) does not survive
 	os.environ.update(env)
 

@@ -81,6 +81,21 @@ and ~8 s per task, $0.0132 each. Default mode was changed to `ultrafast` in
 `agent/service.py` — the coordinate path spends its steps guessing pixels and
 only wins on models the AX path cannot help.
 
+## The use case, wired
+
+`ares/` is ours: `agent_helpers.py` (`audit_page`, `save_report`) is exec'd into
+the REPL namespace by a small patch in `repl/worker.py`, and `ARES_PROMPT` is
+appended to the system prompt from `browser_use/ares_prompt.py`. The analyzer and
+rubric are the extension's own, reached through `ares/audit.mjs` over node — one
+rule set, not two.
+
+`ares/run.py <url>` is the runner. On the `leaky.html` fixture it is one step:
+tally `crit 0 · high 0 · med 1 · low 5 · info 2`, worst rule
+`header-missing:content-security-policy`, 3 s, $0.004.
+
+Bench now has six tasks including the audit, scored on the tally it must
+reproduce: **12/12** at gpt-4.1 on the default path.
+
 ## Not proven yet
 
 - Attaching to the real Chrome profile (logins). Everything so far ran its own
