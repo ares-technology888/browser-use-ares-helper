@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><title>List</title>
+<script>
+const P = new URLSearchParams(location.search).get('p') || 'list';
+const log = (e) => fetch('/log?p=' + P + '&e=' + encodeURIComponent(e));
+</script>
+<h1>List</h1>
+<table id=t><tr><th>Name</th><th>Price</th></tr><tr class=row><td>Item 1</td><td>£3</td></tr><tr class=row><td>Item 2</td><td>£6</td></tr><tr class=row><td>Item 3</td><td>£9</td></tr><tr class=row><td>Item 4</td><td>£12</td></tr><tr class=row><td>Item 5</td><td>£15</td></tr></table>

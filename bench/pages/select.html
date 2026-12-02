@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><title>Select</title>
+<script>
+const P = new URLSearchParams(location.search).get('p') || 'select';
+const log = (e) => fetch('/log?p=' + P + '&e=' + encodeURIComponent(e));
+</script>
+<h1>Select</h1>
+<select id=s onchange="log('picked:'+this.value)"><option value="">Choose…</option>
+<option value=eu>Europe</option><option value=us>United States</option></select>

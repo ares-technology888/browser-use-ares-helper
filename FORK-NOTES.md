@@ -24,7 +24,14 @@ across calls, so prefer `.venv/bin/python`.
 
 ## Traps found the hard way
 
-- **Without `uv pip install -e .` every run dies** at step 1: `REPL worker failed
+- **`uv pip install -e .` is silently inert here, and the cause is the dot.** This
+  Python skips every `.pth` in site-packages when a path component starts with a
+  dot — `.venv` does. `python -v` shows it as `Skipping hidden .pth file`, the
+  `_editable_impl_browser_use.pth` uv writes never loads, and the symptom is
+  `No module named 'browser_use'` from anywhere but the repo root. Fix used:
+  `export PYTHONPATH=/Users/TJ/Desktop/ares-bu-proto` in the launching shell (the
+  REPL worker inherits it). The proper fix is a venv not named `.venv`.
+- **Without an importable package every run dies** at step 1: `REPL worker failed
   to start` / `No module named 'browser_use'`. The worker log is under the run's
   workspace at `.browser-use/worker.log`.
 - **`max_steps` is not an `Agent()` argument** — it belongs to `run()`/`run_sync()`.
@@ -54,6 +61,25 @@ helper calls without fumbling, so gpt-4o-mini is out. In default mode a weak
 model guesses viewport coordinates and misses — the same weakness we hit in the
 extension, which is why the page-AX-with-real-coordinates approach is worth
 carrying over.
+
+## Bench
+
+`bench/` scores the loop on page state, never on the model's own answer:
+
+```
+.venv/bin/python bench/make_pages.py          # writes the five fixtures
+.venv/bin/python bench/serve.py               # 127.0.0.1:8798, records /log
+.venv/bin/python bench/run.py [model] [mode] [reps]   # mode 'auto' = engine default
+```
+
+Five fixtures: button press, two-field form + submit, native select, list
+extraction, two-page journey. Each page reports to `/log`; the runner reads
+`/state` and asserts. Results append to `bench/results.jsonl`.
+
+Baseline, `openai/gpt-4.1`, engine default mode, 2 reps: **10/10 pass**, 2–4 steps
+and ~8 s per task, $0.0132 each. Default mode was changed to `ultrafast` in
+`agent/service.py` — the coordinate path spends its steps guessing pixels and
+only wins on models the AX path cannot help.
 
 ## Not proven yet
 

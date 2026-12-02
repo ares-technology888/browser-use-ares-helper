@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><title>Step one</title>
+<script>
+const P = new URLSearchParams(location.search).get('p') || 'step1';
+const log = (e) => fetch('/log?p=' + P + '&e=' + encodeURIComponent(e));
+</script>
+<h1>Step one</h1>
+<a id=go href="/p/step2.html?p=step2" onclick="log('followed')">Continue</a>

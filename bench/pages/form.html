@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>Form</title>
+<script>
+const P = new URLSearchParams(location.search).get('p') || 'form';
+const log = (e) => fetch('/log?p=' + P + '&e=' + encodeURIComponent(e));
+</script>
+<h1>Form</h1>
+<form onsubmit="event.preventDefault();log('sent:'+n.value+'/'+e.value);document.getElementById('o').textContent='SENT'">
+<input id=n oninput="log('n='+this.value)" placeholder="Name">
+<input id=e oninput="log('e='+this.value)" placeholder="Email">
+<button id=s type=submit>Send</button></form>
+<p id=o>not sent</p>

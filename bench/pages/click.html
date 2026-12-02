@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><title>Click</title>
+<script>
+const P = new URLSearchParams(location.search).get('p') || 'click';
+const log = (e) => fetch('/log?p=' + P + '&e=' + encodeURIComponent(e));
+</script>
+<h1>Click</h1>
+<p id=o>not clicked</p>
+<button id=b onclick="document.getElementById('o').textContent='CLICKED';log('clicked')">Press me</button>

@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><title>Step two</title>
+<script>
+const P = new URLSearchParams(location.search).get('p') || 'step2';
+const log = (e) => fetch('/log?p=' + P + '&e=' + encodeURIComponent(e));
+</script>
+<h1>Step two</h1>
+<p id=o>idle</p>
+<button id=b onclick="document.getElementById('o').textContent='ARRIVED';log('arrived')">Finish</button>
