@@ -81,20 +81,53 @@ and ~8 s per task, $0.0132 each. Default mode was changed to `ultrafast` in
 `agent/service.py` — the coordinate path spends its steps guessing pixels and
 only wins on models the AX path cannot help.
 
-## The use case, wired
+## The use case, wired — on their seams, not around them
 
-`ares/` is ours: `agent_helpers.py` (`audit_page`, `save_report`) is exec'd into
-the REPL namespace by a small patch in `repl/worker.py`, and `ARES_PROMPT` is
-appended to the system prompt from `browser_use/ares_prompt.py`. The analyzer and
-rubric are the extension's own, reached through `ares/audit.mjs` over node — one
-rule set, not two.
+`ares/` is ours and holds all of it: `agent_helpers.py` (`audit_page`,
+`save_report`), `prompt.py`, `collect.txt`, `audit.mjs`, `run.py`. Nothing of ours
+lives in `browser_use/` except two hunks (below). The analyzer and rubric are the
+extension's own, reached over node — one rule set, not two.
 
-`ares/run.py <url>` is the runner. On the `leaky.html` fixture it is one step:
-tally `crit 0 · high 0 · med 1 · low 5 · info 2`, worst rule
-`header-missing:content-security-policy`, 3 s, $0.004.
+- **Helpers go through `BH_AGENT_WORKSPACE`.** `repl/session.py` copies
+  `ARES_HELPERS` into `<state>/agent-workspace/agent_helpers.py`; browser-harness
+  imports it on start. That is their documented hook (their comment: the per-run
+  workspace, never the user's global one, so a prompt-injected run cannot plant
+  helpers for later runs). The copy gets a real `__file__`, and `ARES_DIR` carries
+  the sibling assets. An earlier fork exec'd the file into `worker.py`'s
+  namespace from a hardcoded path — that hook is gone.
+- **The prompt goes through `extend_system_message`.** MIGRATING.md: the core
+  prompt is fixed, this adds to it. It is redacted against `sensitive_data` for
+  free, and leaves the stock prompt byte-identical when unset. An earlier fork
+  patched the f-string in `loop.py`; that patch is gone.
 
-Bench now has six tasks including the audit, scored on the tally it must
-reproduce: **12/12** at gpt-4.1 on the default path.
+`ares/run.py <url>` is the runner. On the `leaky.html` fixture: tally
+`crit 0 · high 0 · med 1 · low 5 · info 2`, worst rule
+`header-missing:content-security-policy`, 3 steps, 6 s.
+
+Bench has six tasks including the audit, scored on the tally it must reproduce:
+**6/6** at gpt-4.1 after the 1.0.11 merge.
+
+## Divergence from upstream: two hunks, both deliberate
+
+1. `agent/service.py` — mode default `ultrafast` (upstream defaults `default`).
+2. `repl/session.py` — the helper copy above.
+
+`tests/ci/test_ultrafast.py` is edited to match those two (default mode, and the
+pinned prompt hash checked on an explicit `mode='default'`). Everything else in
+`browser_use/` is upstream's, so a merge of `upstream/main` is cheap.
+
+## Updating from upstream
+
+```
+git fetch upstream main && git merge upstream/main      # merge, never rebase: our hunks stay put
+uv sync && PYTHONPATH=$PWD uv run pytest tests/ci -m "not chrome"
+PYTHONPATH=$PWD uv run ruff check && uv run pyright
+```
+
+Run the suite with an **absolute** `PYTHONPATH`. With `PYTHONPATH=.` the worker
+resolves `.` against its own temp cwd and ~112 tests fail at startup looking like
+real breakage. Re-check the two hunks and the test edits after any merge that
+touches `service.py` or `session.py`.
 
 ## Not proven yet
 

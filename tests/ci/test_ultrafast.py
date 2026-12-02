@@ -140,8 +140,9 @@ def test_mode_validation(tmp_path):
 			build_agent('test', mode=bad)
 		with pytest.raises(ValueError, match="mode must be 'default' or 'ultrafast'."):
 			Repl(tmp_path, mode=bad)
-	assert Agent('t', 'test', workspace=tmp_path).mode == 'default'
-	assert Agent('t', 'test', workspace=tmp_path, mode=None).mode == 'default'  # Pi: undefined means 'default'
+	assert Agent('t', 'test', workspace=tmp_path).mode == 'ultrafast'  # fork: ultrafast is the default everywhere
+	assert Agent('t', 'test', workspace=tmp_path, mode=None).mode == 'ultrafast'
+	assert Agent('t', 'test', workspace=tmp_path, mode='default').mode == 'default'  # still reachable per call
 	assert Repl(tmp_path, mode='ultrafast').mode == 'ultrafast'
 
 
@@ -158,12 +159,14 @@ def test_default_prompt_unchanged():
 	before they arrived, so the model clicked again; uploads take the task's existing file, which the agent never creates
 	or overwrites, without the hand-written DataTransfer fallback upload_file now does itself: t8_files; report_issue()
 	tells the Browser Use team when browser-use gets in the agent's way, a missing helper included: library_feedback)."""
-	default = static_instructions(build_agent())
+	# fork: no mode means ultrafast, so the pinned prompt is checked on an explicit mode='default'
+	default = static_instructions(build_agent(mode='default'))
 	assert default == [SYSTEM_PROMPT] == static_instructions(build_agent(mode='default'))
 	assert hashlib.sha256(default[0].encode()).hexdigest() == '01cd1da6278fdb263bcca92a24adf61a949efd26445a54a8cfab373a1c506023'
-	assert static_instructions(build_agent(instructions='X')) == [f'{SYSTEM_PROMPT}\nX']
+	assert static_instructions(build_agent(instructions='X')) == [(SYSTEM_PROMPT + AX_PROMPT).rstrip() + '\nX']
 	assert static_instructions(build_agent(mode='ultrafast')) == [(SYSTEM_PROMPT + AX_PROMPT).rstrip()]
 	assert static_instructions(build_agent(mode='ultrafast', instructions='X')) == [f'{SYSTEM_PROMPT}{AX_PROMPT}\nX']
+	assert static_instructions(build_agent(mode='default', instructions='X')) == [f'{SYSTEM_PROMPT}\nX']
 	assert build_agent(mode='ultrafast').model_settings == build_agent().model_settings
 
 
@@ -464,7 +467,7 @@ async def test_bu_fast_and_bu_ultrafast_default_to_ultrafast_mode(monkeypatch, t
 		(ChatBrowserUse('bu-fast').pydantic_model(), None, 'ultrafast'),
 		(ChatOpenAI('bu-ultrafast', base_url=GATEWAY_URL), None, 'ultrafast'),
 		('bu-fast', 'default', 'default'),
-		('bu-smart', None, 'default'),
+		('bu-smart', None, 'ultrafast'),  # fork: the default path is ultrafast, not only the bu-* gateway
 	]:
 		agent = Agent('t', llm, mode=mode, browser=Browser(local=True), workspace=tmp_path)
 		with pytest.raises(RuntimeError, match='stop'):
