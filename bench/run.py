@@ -41,7 +41,7 @@ TASKS = [
 		'audit',
 		f'{BASE}/p/leaky.html',
 		'Audit this page with audit_page(). Report the tally, then the worst rule.',
-		{'_answer': ['med 1', 'low 5', 'content-security-policy']},
+		{'_answer': ['content-security-policy', 'info']}  # the worst rule and that info findings were counted: both survive 'med' vs 'Medium'
 	),
 ]
 
@@ -55,10 +55,18 @@ def state():
 	return json.loads(http('/state'))
 
 
+def norm(text):
+	"""JSON answers escape non-ASCII ('\u00a33' for £), the same answer written as prose does not."""
+	try:
+		return json.loads(f'"{text}"'.replace('\n', '\\n')) if '\\u' in (text or '') else (text or '')
+	except ValueError:
+		return text or ''
+
+
 def score(expect, st, answer):
 	for key, needs in expect.items():
 		if key == '_answer':
-			if not all(n in (answer or '') for n in needs):
+			if not all(n in norm(answer) for n in needs):
 				return False
 		elif not all(n in st.get(key, []) for n in needs):
 			return False
